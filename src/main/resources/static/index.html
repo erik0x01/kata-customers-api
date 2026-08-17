@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libro de Clientes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root{
+          --paper:#F6F3EC;
+          --paper-2:#FFFFFF;
+          --ink:#1F2A44;
+          --ink-soft:#5B6478;
+          --line:#DCD6C7;
+          --gold:#B8925A;
+          --gold-soft:#EFE4D2;
+          --dev:#2F6D4F;
+          --dev-bg:#E4F0E7;
+          --prod:#A63D2F;
+          --prod-bg:#F6E4E0;
+          --danger:#A63D2F;
+        }
+        *{box-sizing:border-box;}
+        body{
+          margin:0;
+          background:var(--paper);
+          color:var(--ink);
+          font-family:'Inter',sans-serif;
+          padding:40px 24px 80px;
+        }
+        .wrap{max-width:920px;margin:0 auto;}
+
+        header{
+          display:flex;
+          justify-content:space-between;
+          align-items:flex-start;
+          border-bottom:2px solid var(--ink);
+          padding-bottom:20px;
+          margin-bottom:36px;
+          flex-wrap:wrap;
+          gap:20px;
+        }
+        .brand-eyebrow{
+          font-family:'JetBrains Mono',monospace;
+          font-size:11px;
+          letter-spacing:.14em;
+          text-transform:uppercase;
+          color:var(--ink-soft);
+          margin:0 0 6px;
+        }
+        h1{
+          font-family:'Fraunces',serif;
+          font-weight:600;
+          font-size:34px;
+          margin:0;
+          line-height:1.1;
+        }
+        h1 span{color:var(--gold);}
+
+        .stamp{
+          font-family:'JetBrains Mono',monospace;
+          border:2px solid var(--ink-soft);
+          border-radius:50%;
+          width:118px;
+          height:118px;
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          justify-content:center;
+          transform:rotate(-6deg);
+          text-align:center;
+          opacity:.55;
+          transition:opacity .2s, border-color .2s, transform .2s;
+        }
+        .stamp.ready{opacity:1;}
+        .stamp.env-dev{border-color:var(--dev);color:var(--dev);}
+        .stamp.env-prod{border-color:var(--prod);color:var(--prod);}
+        .stamp .env-label{font-size:15px;font-weight:600;letter-spacing:.06em;}
+        .stamp .env-port{font-size:11px;margin-top:2px;}
+        .stamp .env-tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;opacity:.85;}
+
+        .grid{
+          display:grid;
+          grid-template-columns:1fr 1.3fr;
+          gap:28px;
+        }
+        @media (max-width:720px){
+          .grid{grid-template-columns:1fr;}
+        }
+
+        .card{
+          background:var(--paper-2);
+          border:1px solid var(--line);
+          border-radius:4px;
+          padding:24px;
+        }
+        .card h2{
+          font-family:'Fraunces',serif;
+          font-weight:500;
+          font-size:19px;
+          margin:0 0 4px;
+        }
+        .card .sub{
+          font-size:13px;
+          color:var(--ink-soft);
+          margin:0 0 20px;
+        }
+
+        label{
+          display:block;
+          font-size:12px;
+          font-weight:600;
+          letter-spacing:.03em;
+          color:var(--ink-soft);
+          margin-bottom:6px;
+          text-transform:uppercase;
+        }
+        .field{margin-bottom:16px;}
+        input[type=text], input[type=email]{
+          width:100%;
+          padding:10px 12px;
+          border:1px solid var(--line);
+          border-radius:3px;
+          font-family:'Inter',sans-serif;
+          font-size:14px;
+          background:var(--paper);
+          color:var(--ink);
+        }
+        input:focus{
+          outline:none;
+          border-color:var(--gold);
+          background:#fff;
+        }
+        .error-msg{
+          font-size:12px;
+          color:var(--danger);
+          margin-top:6px;
+          display:none;
+        }
+
+        button{
+          width:100%;
+          padding:12px;
+          background:var(--ink);
+          color:#fff;
+          border:none;
+          border-radius:3px;
+          font-family:'Inter',sans-serif;
+          font-weight:600;
+          font-size:14px;
+          cursor:pointer;
+          letter-spacing:.02em;
+        }
+        button:hover{background:#2c3a5c;}
+        button:disabled{opacity:.6;cursor:default;}
+
+        .toast{
+          margin-top:14px;
+          font-size:13px;
+          padding:10px 12px;
+          border-radius:3px;
+          display:none;
+        }
+        .toast.ok{display:block;background:var(--dev-bg);color:var(--dev);}
+        .toast.fail{display:block;background:var(--prod-bg);color:var(--prod);}
+
+        table{
+          width:100%;
+          border-collapse:collapse;
+          font-size:14px;
+        }
+        thead th{
+          text-align:left;
+          font-family:'JetBrains Mono',monospace;
+          font-size:11px;
+          text-transform:uppercase;
+          letter-spacing:.06em;
+          color:var(--ink-soft);
+          border-bottom:1px solid var(--ink);
+          padding:0 0 8px;
+        }
+        tbody td{
+          padding:10px 0;
+          border-bottom:1px solid var(--line);
+          vertical-align:top;
+        }
+        tbody tr:last-child td{border-bottom:none;}
+        .id-badge{
+          font-family:'JetBrains Mono',monospace;
+          font-size:12px;
+          color:var(--gold);
+        }
+        .empty{
+          text-align:center;
+          padding:32px 0;
+          color:var(--ink-soft);
+          font-size:13px;
+        }
+        .count-pill{
+          font-family:'JetBrains Mono',monospace;
+          font-size:11px;
+          color:var(--ink-soft);
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <header>
+        <div>
+            <p class="brand-eyebrow">Registro interno — datos simulados</p>
+            <h1>Libro de <span>Clientes</span></h1>
+        </div>
+        <div class="stamp" id="envStamp">
+            <span class="env-label" id="envLabel">···</span>
+            <span class="env-port" id="envPort">&nbsp;</span>
+            <span class="env-tag">ambiente</span>
+        </div>
+    </header>
+
+    <div class="grid">
+        <section class="card">
+            <h2>Registrar cliente</h2>
+            <p class="sub">Los campos son obligatorios.</p>
+            <form id="customerForm">
+                <div class="field">
+                    <label for="name">Nombre</label>
+                    <input type="text" id="name" placeholder="Juan Perez">
+                    <p class="error-msg" id="nameError">Ingresa un nombre.</p>
+                </div>
+                <div class="field">
+                    <label for="email">Correo</label>
+                    <input type="email" id="email" placeholder="juan@email.com">
+                    <p class="error-msg" id="emailError">Ingresa un correo valido.</p>
+                </div>
+                <button type="submit" id="submitBtn">Registrar cliente</button>
+                <div class="toast" id="toast"></div>
+            </form>
+        </section>
+
+        <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <h2>Clientes registrados</h2>
+                <span class="count-pill" id="countPill">0 registros</span>
+            </div>
+            <p class="sub">Actualizado en vivo desde <code>/api/customers</code></p>
+            <table>
+                <thead>
+                <tr><th>#</th><th>Nombre</th><th>Correo</th></tr>
+                </thead>
+                <tbody id="customerRows"></tbody>
+            </table>
+            <div class="empty" id="emptyState">Aun no hay clientes registrados.</div>
+        </section>
+    </div>
+
+</div>
+
+<script>
+    async function loadInfo(){
+      const stamp = document.getElementById('envStamp');
+      const label = document.getElementById('envLabel');
+      const port = document.getElementById('envPort');
+      try{
+        const res = await fetch('/api/info');
+        if(!res.ok) throw new Error('sin info');
+        const data = await res.json();
+        const isProd = (data.app || '').toLowerCase().includes('prod');
+        stamp.classList.add('ready', isProd ? 'env-prod' : 'env-dev');
+        label.textContent = isProd ? 'PROD' : 'DEV';
+        port.textContent = ':' + (data.port || (isProd ? '9090' : '8080'));
+      }catch(e){
+        const isProd = window.location.port === '9090';
+        stamp.classList.add('ready', isProd ? 'env-prod' : 'env-dev');
+        label.textContent = isProd ? 'PROD' : 'DEV';
+        port.textContent = ':' + window.location.port;
+      }
+    }
+
+    function renderCustomers(list){
+      const rows = document.getElementById('customerRows');
+      const empty = document.getElementById('emptyState');
+      const pill = document.getElementById('countPill');
+      rows.innerHTML = '';
+      pill.textContent = list.length + (list.length === 1 ? ' registro' : ' registros');
+      if(list.length === 0){
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+      list.forEach((c, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td class="id-badge">#' + String(i + 1).padStart(3, '0') + '</td>' +
+          '<td>' + escapeHtml(c.name || '') + '</td>' +
+          '<td>' + escapeHtml(c.email || '') + '</td>';
+        rows.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str){
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function loadCustomers(){
+      try{
+        const res = await fetch('/api/customers');
+        const data = await res.json();
+        renderCustomers(data);
+      }catch(e){
+        renderCustomers([]);
+      }
+    }
+
+    function showToast(msg, ok){
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast ' + (ok ? 'ok' : 'fail');
+    }
+
+    document.getElementById('customerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const nameError = document.getElementById('nameError');
+      const emailError = document.getElementById('emailError');
+      const submitBtn = document.getElementById('submitBtn');
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+      nameError.style.display = name ? 'none' : 'block';
+      emailError.style.display = emailOk ? 'none' : 'block';
+      if(!name || !emailOk) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Registrando...';
+      try{
+        const res = await fetch('/api/customers', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({name, email})
+        });
+        if(!res.ok) throw new Error('fallo');
+        showToast('Cliente registrado correctamente.', true);
+        nameInput.value = '';
+        emailInput.value = '';
+        loadCustomers();
+      }catch(err){
+        showToast('No se pudo registrar el cliente. Intenta de nuevo.', false);
+      }finally{
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Registrar cliente';
+      }
+    });
+
+    loadInfo();
+    loadCustomers();
+</script>
+</body>
+</html>
